@@ -1,8 +1,8 @@
-import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteChrome } from "@/components/site/Chrome";
 import { getAllPosts } from "@/lib/posts";
+import { LearnIndex, type IndexPost } from "@/components/site/LearnIndex";
 import { isLocale } from "@/lib/i18n";
 import { getDict } from "@/lib/dict";
 
@@ -31,10 +31,21 @@ export default async function LearnPage({
   const t = getDict(lang);
 
   const posts = await getAllPosts(lang);
+  // Only what the index shows: the full records carry FAQs and headings.
+  const index: IndexPost[] = posts.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    description: p.description || p.lead,
+    lead: p.lead,
+    tag: p.tag,
+    category: p.category,
+    readingMinutes: p.readingMinutes,
+    publishedAt: p.publishedAt,
+  }));
 
   return (
     <SiteChrome lang={lang}>
-      <div className="mx-auto max-w-5xl px-5 pt-14 pb-6">
+      <div className="mx-auto max-w-6xl px-5 pt-14 pb-7">
         <h1 className="text-[clamp(28px,5vw,44px)] font-bold tracking-[-0.03em]">
           {t.learn.h1}
         </h1>
@@ -43,27 +54,7 @@ export default async function LearnPage({
         </p>
       </div>
 
-      <ul className="mx-auto grid max-w-5xl gap-4 px-5 pb-10 sm:grid-cols-2">
-        {posts.map((p) => (
-          <li key={p.slug}>
-            <Link
-              href={`/learn/${p.slug}`}
-              className="block h-full rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 text-[var(--ink)]"
-            >
-              <span className="font-mono text-[10px] tracking-[0.1em] text-[var(--accent)]">
-                {p.tag}
-              </span>
-              <h2 className="mt-2 text-[19px] leading-snug font-bold tracking-[-0.01em]">
-                {p.title}
-              </h2>
-              <p className="mt-3 text-[14px] leading-relaxed text-[var(--text2)]">{p.lead}</p>
-              <span className="mt-4 block font-mono text-[10px] tracking-[0.08em] text-[var(--faint)]">
-                {p.readingMinutes} {t.learn.minRead}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <LearnIndex posts={index} t={t.learn} locale={lang} />
     </SiteChrome>
   );
 }

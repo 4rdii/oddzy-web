@@ -4,6 +4,7 @@ import path from "node:path";
 import matter from "gray-matter";
 import GithubSlugger from "github-slugger";
 import { DEFAULT_LOCALE, type Locale } from "./i18n";
+import { categoryOf, type PostCategory } from "./postCategories";
 
 /**
  * Blog index.
@@ -35,6 +36,8 @@ export type PostMeta = {
   title: string;
   description: string;
   tag: string;
+  /** What the article is about; the /learn index groups by this. See postCategories. */
+  category: PostCategory;
   readingMinutes: number;
   publishedAt: string;
   updatedAt?: string;
@@ -121,6 +124,7 @@ async function read(slug: string, locale: Locale): Promise<PostMeta | null> {
     title: String(data.title ?? ""),
     description: String(data.description ?? ""),
     tag: String(data.tag ?? "GUIDE"),
+    category: categoryOf({ slug, tag: String(data.tag ?? "GUIDE"), topics: strings(data.topics), category: data.category }),
     readingMinutes: Number(data.readingMinutes ?? 6),
     publishedAt: String(data.publishedAt ?? ""),
     updatedAt: data.updatedAt ? String(data.updatedAt) : undefined,
