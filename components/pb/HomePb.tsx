@@ -478,7 +478,7 @@ function HomeInner({ hero, ticks, cats, whales, basket, traders, articles }: { h
         )}
 
         <div style={{ maxWidth: 760, width: "100%", marginInline: "auto" }}>
-          <Faq items={HOME_FAQ} heading="پرسش‌های رایج" centered />
+          <Faq items={HOME_FAQ} heading="پرسش‌های رایج دربارهٔ پلی مارکت" centered />
         </div>
 
         <section

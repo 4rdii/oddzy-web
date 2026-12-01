@@ -37,7 +37,8 @@ export function Faq({
   heading = "پرسش‌های رایج دربارهٔ این احتمال‌ها",
   centered,
 }: {
-  items: { q: string; a: string }[];
+  /** `more` adds a link under the answer, to the article that covers it properly. */
+  items: { q: string; a: string; more?: { href: string; label: string } }[];
   heading?: string;
   centered?: boolean;
 }) {
@@ -72,6 +73,11 @@ export function Faq({
           {/* Always in the DOM (hidden when closed) so the answers stay crawlable. */}
           <div hidden={open !== i} style={{ padding: "0 16px 14px", fontSize: 13.5, color: "var(--text2)", lineHeight: 1.9 }}>
             {f.a}
+            {f.more && (
+              <Link href={f.more.href} style={{ display: "block", marginTop: 8, fontWeight: 700, color: "var(--gold)" }}>
+                {f.more.label} ←
+              </Link>
+            )}
           </div>
         </div>
       ))}
