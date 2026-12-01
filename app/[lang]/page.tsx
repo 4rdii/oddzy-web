@@ -97,10 +97,15 @@ async function PolybaazHome() {
   // Kicked off at most 100 minutes ago (a match is ~2h with half-time): past
   // that it has probably ended, and a finished game must not headline the page.
   const live = events.events.filter((e) => e.starts_at && new Date(e.starts_at).getTime() > now - 100 * 60_000 && new Date(e.starts_at).getTime() < now + 36 * 3600_000);
-  const pick = [...live].sort((a, b) => (b.volume_24h ?? 0) - (a.volume_24h ?? 0))[0] ?? null;
-  let hero: HomeHero | null = null;
-  if (pick) {
+  /**
+   * The headline card for one fixture, or null if it cannot be drawn.
+   * Football is three markets (home, draw, away). Basketball, tennis and fights
+   * are ONE market whose "yes" is the first-named side, so the second side is
+   * that same market's "no" (the card works that out from the repeated slug).
+   */
+  const heroOf = (pick: (typeof live)[number]): HomeHero | null => {
     const card = fixtureCard(pick, "");
+    if (!card) return null;
     const wins = pick.main.filter((m) => m.kind === "moneyline");
     const draw = pick.main.find((m) => m.kind === "draw");
     const title = pick.title.toLowerCase();
@@ -108,25 +113,41 @@ async function PolybaazHome() {
       const i = title.indexOf(String(l ?? "").toLowerCase());
       return i < 0 ? 1e9 : i;
     };
-    const [a, b] = [...wins].sort((x, y) => at(x.label) - at(y.label));
-    if (card && a && b) {
-      const today = tehranDate(new Date(now)) === tehranDate(pick.starts_at!);
-      hero = {
-        href: `/match/${pick.id}`,
-        // "Other leagues › UEFA Nations League" → the league alone.
-        league: pick.topic ? (pick.topic.name_fa ?? pick.topic.name).split("›").pop()!.trim() : "",
-        when: `${today ? "امروز" : faDay(pick.starts_at!)} ${faTime(pick.starts_at!)} تهران`,
-        home: { name: card.home, logo: card.homeLogo ?? null },
-        away: { name: card.away, logo: card.awayLogo ?? null },
-        sides: [
-          { key: "home", label: `برد ${card.home}`, p: a.probability?.yes ?? null, slug: a.slug },
-          ...(draw ? [{ key: "draw" as const, label: "مساوی", p: draw.probability?.yes ?? null, slug: draw.slug }] : []),
-          { key: "away", label: `برد ${card.away}`, p: b.probability?.yes ?? null, slug: b.slug },
-        ],
-        vol: pick.volume_24h,
-        marketCount: pick.market_count,
-      };
-    }
+    let sides: HomeHero["sides"];
+    if (wins.length >= 2) {
+      const [a, b] = [...wins].sort((x, y) => at(x.label) - at(y.label));
+      sides = [
+        { key: "home", label: `برد ${card.home}`, p: a.probability?.yes ?? null, slug: a.slug },
+        ...(draw ? [{ key: "draw" as const, label: "مساوی", p: draw.probability?.yes ?? null, slug: draw.slug }] : []),
+        { key: "away", label: `برد ${card.away}`, p: b.probability?.yes ?? null, slug: b.slug },
+      ];
+    } else if (wins.length === 1) {
+      const yes = wins[0].probability?.yes ?? null;
+      sides = [
+        { key: "home", label: `برد ${card.home}`, p: yes, slug: wins[0].slug },
+        { key: "away", label: `برد ${card.away}`, p: yes === null ? null : 1 - yes, slug: wins[0].slug },
+      ];
+    } else return null;
+    const today = tehranDate(new Date(now)) === tehranDate(pick.starts_at!);
+    return {
+      href: `/match/${pick.id}`,
+      // "Other leagues › UEFA Nations League" → the league alone.
+      league: pick.topic ? (pick.topic.name_fa ?? pick.topic.name).split("›").pop()!.trim() : "",
+      when: `${today ? "امروز" : faDay(pick.starts_at!)} ${faTime(pick.starts_at!)} تهران`,
+      home: { name: card.home, logo: card.homeLogo ?? null },
+      away: { name: card.away, logo: card.awayLogo ?? null },
+      sides,
+      vol: pick.volume_24h,
+      marketCount: pick.market_count,
+    };
+  };
+  // The biggest fixture that can actually be drawn. Taking only the single
+  // biggest left the hero EMPTY whenever that one was an NBA game, whose one
+  // market the old code could not turn into a card.
+  let hero: HomeHero | null = null;
+  for (const pick of [...live].sort((a, b) => (b.volume_24h ?? 0) - (a.volume_24h ?? 0)).slice(0, 15)) {
+    hero = heroOf(pick);
+    if (hero) break;
   }
 
   // Ticker + whales strip: real pre-match whale bets from today's big games.
