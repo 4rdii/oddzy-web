@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SiteChrome } from "@/components/site/Chrome";
 import { getBasket, getBaskets, getEvents, getMarkets, getTradersTeaser, getWhalesToday, type Market } from "@/lib/api";
-import { HomePb, type HomeCat, type HomeHero, type HomeTraders, type HomeWhale } from "@/components/pb/HomePb";
+import { HomePb, type HomeArticle, type HomeCat, type HomeHero, type HomeTraders, type HomeWhale } from "@/components/pb/HomePb";
+import { getAllPosts } from "@/lib/posts";
 import { HOME_FAQ } from "@/components/pb/homeFaq";
 import { fixtureCard } from "@/components/pb/fixtures";
 import { betLabel, enSideNames, sideNames, tierOf, whaleName } from "@/components/pb/whale";
@@ -187,6 +188,16 @@ async function PolybaazHome() {
     },
   ];
 
+  // Six articles: the three newest, then the three a newcomer needs first.
+  const posts = await getAllPosts("fa").catch(() => []);
+  const tl = getDict("fa").learn;
+  const START = ["what-is-a-prediction-market", "getting-started-from-telegram", "how-to-deposit-money-on-polymarket"];
+  const picked = [...posts.slice(0, 3), ...START.map((s) => posts.find((x) => x.slug === s)).filter((x): x is (typeof posts)[number] => !!x)];
+  const homeArticles: HomeArticle[] = picked
+    .filter((x, i) => picked.findIndex((y) => y.slug === x.slug) === i)
+    .slice(0, 6)
+    .map((x) => ({ slug: x.slug, title: x.title, meta: `${tl.categories[x.category].name} · ${fa(x.readingMinutes)} ${tl.minShort}` }));
+
   const teaser = await teaserP;
   const tt = getDict("fa").traders;
   const homeTraders: HomeTraders | null = teaser
@@ -207,7 +218,7 @@ async function PolybaazHome() {
   return (
     <SiteChrome lang="fa">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <HomePb hero={hero} ticks={ticks} cats={cats} whales={homeWhales} basket={basket} traders={homeTraders} />
+      <HomePb hero={hero} ticks={ticks} cats={cats} whales={homeWhales} basket={basket} traders={homeTraders} articles={homeArticles} />
     </SiteChrome>
   );
 }

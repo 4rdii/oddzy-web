@@ -70,7 +70,10 @@ function Ctas({ big }: { big?: boolean }) {
 /** Trader-library banner: the library's size and its three top-ranked traders. */
 export type HomeTraders = { title: string; kicker: string; body: string; cta: string; scoreLabel: string; top: { name: string; score: number; sub: string }[] };
 
-export function HomePb(p: { hero: HomeHero | null; ticks: string[]; cats: HomeCat[]; whales: HomeWhale[]; basket: HomeBasket | null; traders?: HomeTraders | null }) {
+/** Articles linked from the home page: the newest, plus the ones a newcomer needs first. */
+export type HomeArticle = { slug: string; title: string; meta: string };
+
+export function HomePb(p: { hero: HomeHero | null; ticks: string[]; cats: HomeCat[]; whales: HomeWhale[]; basket: HomeBasket | null; traders?: HomeTraders | null; articles?: HomeArticle[] }) {
   return (
     <PredictProvider>
       <HomeInner {...p} />
@@ -78,7 +81,7 @@ export function HomePb(p: { hero: HomeHero | null; ticks: string[]; cats: HomeCa
   );
 }
 
-function HomeInner({ hero, ticks, cats, whales, basket, traders }: { hero: HomeHero | null; ticks: string[]; cats: HomeCat[]; whales: HomeWhale[]; basket: HomeBasket | null; traders?: HomeTraders | null }) {
+function HomeInner({ hero, ticks, cats, whales, basket, traders, articles }: { hero: HomeHero | null; ticks: string[]; cats: HomeCat[]; whales: HomeWhale[]; basket: HomeBasket | null; traders?: HomeTraders | null; articles?: HomeArticle[] }) {
   const open = usePredict();
   const [cat, setCat] = useState(cats[0]?.key ?? "all");
   const now4 = useNow(4000);
@@ -114,7 +117,7 @@ function HomeInner({ hero, ticks, cats, whales, basket, traders }: { hero: HomeH
                 padding: "4px 12px",
               }}
             >
-              <span className="pb-pulse" /> بازارهای Polymarket، به فارسی
+              <span className="pb-pulse" /> بازارهای پلی مارکت (Polymarket)، به فارسی
             </span>
             <h1 style={{ margin: 0, fontSize: "clamp(30px, 6vw, 44px)", fontWeight: 900, lineHeight: 1.3, letterSpacing: -1, textWrap: "balance" }}>
               روی آنچه فکر می‌کنید <span style={{ color: "var(--gold)" }}>اتفاق می‌افتد</span> پیش‌بینی کنید
@@ -446,6 +449,33 @@ function HomeInner({ hero, ticks, cats, whales, basket, traders }: { hero: HomeH
             ))}
           </div>
         </section>
+
+        {/* Articles. The home page is the page other sites link to; before this
+            block it linked to no article at all, only to the index, so Google
+            had one thin path to forty-odd pages. */}
+        {articles && articles.length > 0 && (
+          <section style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+              <h2 style={{ margin: 0, fontSize: 22, fontWeight: 900 }}>آموزش و تحلیل پلی مارکت</h2>
+              <Link href="/learn" style={{ fontSize: 14, fontWeight: 800, color: "var(--gold)" }}>
+                همهٔ مقاله‌ها ←
+              </Link>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 12 }}>
+              {articles.map((a) => (
+                <Link
+                  key={a.slug}
+                  href={`/learn/${a.slug}`}
+                  className="pb-card-link"
+                  style={{ display: "flex", flexDirection: "column", gap: 8, background: "var(--card)", border: "1px solid var(--line)", borderRadius: 16, padding: "16px 18px", color: "var(--text)" }}
+                >
+                  <span style={{ fontSize: 15.5, fontWeight: 800, lineHeight: 1.7 }}>{a.title}</span>
+                  <span style={{ marginTop: "auto", fontSize: 12.5, color: "var(--muted)" }}>{a.meta}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div style={{ maxWidth: 760, width: "100%", marginInline: "auto" }}>
           <Faq items={HOME_FAQ} heading="پرسش‌های رایج" centered />
