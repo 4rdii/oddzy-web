@@ -5,7 +5,8 @@ import { useEffect, useId, useMemo, useRef, useState } from "react";
 /**
  * A creator's running profit, day by day: a dated line with a dollar axis, a
  * crosshair that snaps to the nearest day (pointer, touch or arrow keys), a dot
- * on every day a basket settled, and 30-day / 90-day / all ranges.
+ * on every day a basket settled, and 30-day / 90-day / all ranges, each of which
+ * starts from $0.
  *
  * The same reading experience as the trader library's ProfitChart, with one
  * thing that chart cannot show: what happened ON the day. Each point knows the
@@ -69,6 +70,7 @@ export function ReturnChart({
   roll,
   locale,
   labels,
+  stake = 100,
 }: {
   days: ReturnDay[];
   title: string;
@@ -78,6 +80,8 @@ export function ReturnChart({
   roll: { pct: number; capital: number } | null;
   locale: string;
   labels: ReturnChartLabels;
+  /** Dollars put into each basket; the chart's running profit is on this basis. */
+  stake?: number;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const gradId = useId();
@@ -106,7 +110,25 @@ export function ReturnChart({
     return () => document.removeEventListener("pointerdown", away);
   }, [hi]);
 
-  const pts = useMemo(() => (range === "all" ? days : days.slice(-(Number(range) + 1))), [days, range]);
+  // A 30- or 90-day view starts again from $0, like the whole record does: it
+  // answers "what would I have made putting $100 in every basket over THIS
+  // period". Showing the all-time running total there instead ($438 rising to
+  // $472) made a +$34 month look like a chart about $472.
+  const pts = useMemo(() => {
+    if (range === "all") return days;
+    const cut = days.slice(-(Number(range) + 1));
+    const base = cut[0]?.v ?? 0;
+    return cut.map((d) => ({ ...d, v: d.v - base }));
+  }, [days, range]);
+
+  // The money a follower needed over the period shown: one stake, plus whatever
+  // hole had to be covered before earlier baskets paid it back.
+  const periodRoll = useMemo(() => {
+    if (range === "all" || pts.length < 2) return null;
+    let capital = stake;
+    for (let i = 1; i < pts.length; i++) capital = Math.max(capital, pts[i]!.items.length * stake - pts[i - 1]!.v);
+    return { capital, pct: (pts[pts.length - 1]!.v / capital) * 100 };
+  }, [pts, range, stake]);
 
   const dateLocale = locale === "fa" ? "fa-IR" : "en-US";
   const fmtDay = (k: string, year: boolean) =>
@@ -120,10 +142,9 @@ export function ReturnChart({
   const geo = useMemo(() => {
     if (pts.length < 2) return null;
     const vs = pts.map((p) => p.v);
-    // The whole record is read against break-even, so $0 is always on the
-    // scale. A 30- or 90-day window is read for its shape instead.
-    let lo = Math.min(...vs, ...(range === "all" ? [0] : []));
-    let hiV = Math.max(...vs, ...(range === "all" ? [0] : []));
+    // Every view is read against break-even, so $0 is always on the scale.
+    let lo = Math.min(...vs, 0);
+    let hiV = Math.max(...vs, 0);
     if (hiV - lo < 10) {
       lo -= 5;
       hiV += 5;
@@ -145,9 +166,10 @@ export function ReturnChart({
     const want = plotW < 380 ? 3 : plotW < 620 ? 4 : 5;
     const xt = [...new Set(Array.from({ length: want }, (_, i) => Math.round((n * i) / (want - 1))))];
     return { x, y, line, area, ticks, xt, n };
-  }, [pts, plotW, plotH, range]);
+  }, [pts, plotW, plotH]);
 
   if (!geo) return null;
+  const shownRoll = range === "all" ? roll : periodRoll;
 
   const first = pts[0]!;
   const last = pts[pts.length - 1]!;
@@ -222,10 +244,10 @@ export function ReturnChart({
         <div className="flex flex-wrap items-baseline gap-2 text-[24px] font-extrabold" style={{ color: shown.v >= 0 ? "var(--bk-gold)" : "var(--down)" }}>
           <span className="ltr-num">{usd(shown.v)}</span>
           {/* Against the capital actually needed: $100 unless the creator dug a hole. */}
-          {!sel && range === "all" && roll && (
+          {!sel && shownRoll && (
             <span className="ltr-num text-[12px] font-bold">
-              ({roll.pct >= 0 ? "+" : ""}
-              {Math.round(roll.pct)}% <span className="text-[var(--faint)]">/ ${Math.round(roll.capital)}</span>)
+              ({shownRoll.pct >= 0 ? "+" : ""}
+              {Math.round(shownRoll.pct)}% <span className="text-[var(--faint)]">/ ${Math.round(shownRoll.capital)}</span>)
             </span>
           )}
         </div>
@@ -236,10 +258,7 @@ export function ReturnChart({
             meta
           ) : (
             <>
-              {labels.inPeriod}{" "}
-              <b style={{ ...LTR, color: tone(last.v - first.v) }}>
-                {usd(last.v - first.v)}
-              </b>
+              {labels.inPeriod}
               {" · "}
               {fmtDay(first.day, showYear)} – {fmtDay(last.day, showYear)}
             </>
