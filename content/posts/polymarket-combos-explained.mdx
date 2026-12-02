@@ -1,0 +1,82 @@
+---
+title: "How do Polymarket combos work, and who wins on them?"
+description: "A Polymarket combo is a parlay: one position that pays only if every leg hits. How it is priced, what the fee is, and what 122,000 settled combos show."
+tag: GUIDE
+topics: ["football", "sports"]
+readingMinutes: 5
+publishedAt: "2026-12-02"
+lead: "Polymarket combos are parlays: several outcomes bundled into one position that pays only if all of them land. We studied about 122,000 settled combos from the most profitable combo wallets. The sellers on the other side earned a thin, steady margin, and that margin tells you more about the average buyer than the winners do."
+keywords:
+  - "polymarket combos"
+  - "polymarket parlay"
+  - "how polymarket combos work"
+  - "polymarket combo fees"
+  - "Polymarket"
+takeaways:
+  - "A Polymarket combo is one position over 2 to 50 legs that pays $1 a share only if every leg wins; one losing leg makes the whole combo worth nothing."
+  - "Combos have no order book: your request goes to market makers, who compete to quote a price within a fraction of a second, and you accept or decline the best quote."
+  - "Polymarket charges combo takers a fee rate of 0.05 under its formula fee = shares × 0.05 × p × (1 − p); market makers pay no fee and earn no rebate on combos."
+  - "In our 17 November 2026 study, 26 combo-selling market makers earned +2.2% on $33.0 million staked, which is a fair estimate of what the average buyer loses before fees."
+  - "The 73 combo buyers in the study made +20.5% on $11.0 million, but they were picked from the top of the profit leaderboard, so they show what winners look like, not what buyers typically make."
+faq:
+  - q: "Can I sell a Polymarket combo before all the legs finish?"
+    a: "Yes. A combo can be sold before it resolves by requesting a sell quote, which market makers answer the same way they answer a buy. There is no order book to sell into, so the price you get depends entirely on the quotes that come back at that moment, and a combo with a losing leg has nothing left to sell."
+  - q: "What happens to a Polymarket combo if one game is postponed or cancelled?"
+    a: "It depends on that leg's own market rules. If the leg's market resolves 50/50, the leg stays in the combo and counts as half, so a combo whose other legs all win pays 50 cents a share instead of a dollar. The leg is not dropped and the combo is not refunded."
+  - q: "How many legs can a Polymarket combo have?"
+    a: "Polymarket's documentation allows between 2 and 50 legs, all from markets enabled for combos and none contradicting each other. More legs make the price smaller and the potential payout larger, but every extra leg is one more way for the whole position to lose."
+  - q: "Are combo odds better than buying each market separately?"
+    a: "Usually not. If the legs are independent, the fair price of a combo is the prices of the legs multiplied together, and a market maker quotes slightly worse than that to earn its margin. You pay that margin once on the whole combo, plus the taker fee, in exchange for one ticket that pays only if everything lands."
+  - q: "Can I build a combo on Oddzy?"
+    a: "No. As of 2 December 2026, Oddzy does not place combos. It offers baskets, which buy several positions that each settle on their own, and its trader library has a list of combo players ranked on their settled combos alone, for anyone who wants to study the format before trying it on Polymarket."
+---
+
+A Polymarket combo is a parlay: one position built from several outcomes, which pays $1 a share only if every one of them wins. Anyone who has used a sportsbook will recognise one at once.
+
+The definition is the part everyone has already written. The part worth knowing is who makes money on them. We studied every settled combo placed by the 130 most profitable combo wallets — about 122,000 combos — and the most useful number in it comes from the sellers, not the buyers.
+
+## How does a Polymarket combo work?
+
+A combo bundles 2 to 50 legs into one position that pays $1 a share if all legs win and nothing if any leg loses. Each leg is an outcome from a market Polymarket has enabled for combos, and the legs cannot contradict each other.
+
+There is no order book. When you ask for a combo, the request goes out as an auction to connected market makers — wallets that quote prices and take the other side. They have a fraction of a second to answer, the best quote comes back to you, and you accept it or let it lapse. The market maker who sells you the combo is, in effect, holding the bet that at least one leg fails.
+
+A leg whose market resolves 50/50 stays in the combo and counts as half. A combo can be sold before it resolves by asking for a sell quote the same way.
+
+## How is the price of a combo set?
+
+If the legs are independent, a combo's fair price is the leg prices multiplied together. Three legs at 60¢ each give 0.6 × 0.6 × 0.6 = 21.6¢. The market maker then quotes somewhat above that to earn its margin, and adjusts for legs that move together — two outcomes from the same match are not independent, and Polymarket's documentation tells market makers to price that in.
+
+The taker pays a fee on top. Polymarket's combo fee rate is 0.05 on the taker and zero on the maker, using its standard formula: fee = shares × 0.05 × price × (1 − price). That works out to 5% × (1 − price) of your stake, so the cheaper the combo, the larger the fee as a share of what you put in.
+
+Here is what $10 buys at 60¢ a leg, before the market maker's margin:
+
+| Legs | Fair price | Pays if all win | Taker fee, share of stake |
+| --- | --- | --- | --- |
+| 1 (no combo) | 60¢ | $16.67 | standard market fee |
+| 2 | 36¢ | $27.78 | 3.2% |
+| 3 | 21.6¢ | $46.30 | 3.9% |
+| 4 | 13.0¢ | $77.16 | 4.4% |
+| 5 | 7.8¢ | $128.60 | 4.6% |
+
+The payout grows fast, but so does the chance of losing everything. If those 60¢ prices are accurate, a five-leg combo loses about 92 times in 100.
+
+## Who actually makes money on Polymarket combos?
+
+On average, the market makers selling them. In our study of 17 November 2026, 26 seller wallets — market makers taking the other side of thousands of combos each — earned +2.2% on $33.0 million staked. That is a small edge applied to a very large amount of money, and it comes from buyers.
+
+The 73 buyer wallets in the same study — people building the parlays — did better: 60 were in profit, and together they made +20.5% on $11.0 million staked. A typical one played three legs and hit about 46% of the time. A three-leg combo only lands that often when each leg is a favourite of roughly 77%, so these were not long shots.
+
+Read that with its caveat attached. These wallets were taken from the top of the profit leaderboard, so they are winners by selection. A study that starts from the winners will always find winners. The honest read on the average combo buyer is the sellers' margin: they lose about 2% of what they stake, plus fees. The largest loss in the data was $2.7 million, mostly on football parlays — and football-only combos were 44% of all the combo money in the group.
+
+## Why is a combo riskier than separate positions?
+
+Because one wrong leg erases every right one. Three separate positions at 60¢ that go two-for-three still return money; the same three legs as a combo return nothing. You also cannot keep the legs you still like and sell the one you have doubts about — a combo is one ticket.
+
+If you want several outcomes without the all-or-nothing condition, a [basket](/learn/what-is-a-basket) buys them as separate positions that each settle on their own. If you do play combos, size each one as money you expect to lose most of the time, as [position sizing](/learn/how-to-size-a-position) explains, and remember that a long run of small wins on favourites can hide one large loss, the same trap as [buying 99¢ shares](/learn/buying-99-cent-shares).
+
+## Who are the best combo players to study?
+
+As of 2 December 2026, the Oddzy [combo players list](/traders/combos) ranks 41 wallets on their settled combos alone: at least 30 settled, in profit, and active in the last 45 days. Market makers on the other side are left out. Each profile shows the number of legs a player uses, the average price paid, the share of football-only combos, and the combos they hold open now.
+
+Oddzy does not place combos. The list is for studying how the format is played, not for following anyone blindly — [copying a Polymarket trader](/learn/polymarket-copy-trading) covers why the person who arrives second usually pays more.
